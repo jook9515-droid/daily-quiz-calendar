@@ -438,7 +438,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-user
   --check-ink: var(--zh-a-check-ink);
 }
 
-.page-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.page-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 6px; }
 
 .date-badge {
   display: inline-flex;
@@ -464,6 +464,29 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-user
   line-height: 1.1;
   letter-spacing: .01em;
   white-space: nowrap;
+}
+.weekday-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: var(--badge-bg);
+  color: var(--badge-ink);
+  line-height: 1;
+  white-space: nowrap;
+}
+.weekday-ko {
+  padding: 8px 10px 7px;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 18px;
+  letter-spacing: .01em;
+}
+.weekday-en {
+  padding: 8px 9px 5px;
+  font-family: "Barlow Condensed", "Arial Narrow", Pretendard, sans-serif;
+  font-weight: 700;
+  font-size: 23px;
+  letter-spacing: .07em;
 }
 .month-badge {
   padding: 8px 9px 5px;
@@ -790,8 +813,9 @@ html[data-wide] .leaf::before { top: -10px; left: 18px; right: 18px; height: 24p
 html[data-wide] .spiral { top: -22px; gap: 24px; }
 html[data-wide] .spiral span { width: 11px; height: 38px; }
 html[data-wide] .date-badge { font-size: 40px; }
-html[data-wide] .month-badge { font-size: 26px; }
+html[data-wide] .month-badge, html[data-wide] .weekday-en { font-size: 26px; }
 html[data-wide] .day-badge { font-size: 24px; }
+html[data-wide] .weekday-ko { font-size: 20px; }
 html[data-wide] .expr { font-size: 46px; }
 html[data-wide] .expr.zh { font-size: 56px; }
 html[data-wide] .meaning { font-size: 34px; }
@@ -833,6 +857,7 @@ html[data-wide] .meaning { font-size: 34px; }
       <div class="page quiz-page">
         <div class="page-top">
           <div class="date-badge" aria-hidden="true"><span id="q-mm">12</span><span id="q-dd">20</span></div>
+          <div class="weekday-badge weekday-ko" id="q-weekday" aria-hidden="true">일요일</div>
           <div class="label-chip">오늘의 퀴즈</div>
           <span class="sr-only" id="q-date-sr" aria-live="polite">12월 20일 일요일</span>
         </div>
@@ -863,6 +888,8 @@ html[data-wide] .meaning { font-size: 34px; }
         <div class="page-top">
           <div class="month-badge" id="a-month">DECEMBER</div>
           <div class="day-badge" id="a-ord">20th</div>
+          <div class="weekday-badge weekday-en" id="a-weekday" aria-hidden="true">SUNDAY</div>
+          <span class="sr-only" id="a-weekday-sr">일요일</span>
           <div class="label-chip">오늘의 정답</div>
         </div>
         <div class="meaning-card">
@@ -2077,6 +2104,7 @@ html[data-wide] .meaning { font-size: 34px; }
   var DATA = JSON.parse(document.getElementById('cal-data').textContent);
   var MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
   var WEEKDAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+  var WEEKDAYS_EN = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
 
   function ordinalSuffix(n) {
     var t = n % 100;
@@ -2103,6 +2131,8 @@ html[data-wide] .meaning { font-size: 34px; }
       dd: pad2(da),
       month: MONTHS[mo - 1],
       ord: da + ordinalSuffix(da),
+      weekday: WEEKDAYS[dt.getUTCDay()],
+      weekdayEn: WEEKDAYS_EN[dt.getUTCDay()],
       ko: mo + '월 ' + da + '일 ' + WEEKDAYS[dt.getUTCDay()]
     });
   }
@@ -2154,6 +2184,7 @@ html[data-wide] .meaning { font-size: 34px; }
   var rangeNote = $('range-note');
   var qMm = $('q-mm');
   var qDd = $('q-dd');
+  var qWeekday = $('q-weekday');
   var qDateSr = $('q-date-sr');
   var qExpr = $('q-expr');
   var qPinyin = $('q-pinyin');
@@ -2164,6 +2195,8 @@ html[data-wide] .meaning { font-size: 34px; }
   var hintPanel = $('hint-panel');
   var aMonth = $('a-month');
   var aOrd = $('a-ord');
+  var aWeekday = $('a-weekday');
+  var aWeekdaySr = $('a-weekday-sr');
   var aMeaning = $('a-meaning');
   var aSub = $('a-sub');
   var explLabel = $('expl-label');
@@ -2370,6 +2403,7 @@ html[data-wide] .meaning { font-size: 34px; }
     /* 퀴즈 면 */
     qMm.textContent = day.mm;
     qDd.textContent = day.dd;
+    qWeekday.textContent = day.weekday;
     qDateSr.textContent = day.ko;
     if (isZh) {
       qExpr.textContent = item.hanzi;
@@ -2398,6 +2432,8 @@ html[data-wide] .meaning { font-size: 34px; }
     /* 정답 면 */
     aMonth.textContent = day.month;
     aOrd.textContent = day.ord;
+    aWeekday.textContent = day.weekdayEn;
+    aWeekdaySr.textContent = day.weekday;
     aMeaning.textContent = item.ko;
     if (isZh) {
       aSub.textContent = item.hanzi + ' · ' + item.pinyin + ' · ' + item.reading;
