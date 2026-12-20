@@ -1,0 +1,14 @@
+{
+  "name": "영어·중국어 퀴즈 일력",
+  "short_name": "퀴즈 일력",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f0f5ef",
+  "theme_color": "#f0de22",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
